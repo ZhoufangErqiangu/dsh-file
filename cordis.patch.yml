@@ -1,0 +1,21 @@
+# dsh-remote: password gate (dsh-web-auth) + all-interfaces bind.
+#
+# This is the web profile's user patch layer (copied into the image at build
+# time as $DSH_HOME/profiles/web/cordis.patch.yml). It swaps the official
+# webserver for the dsh-web-auth fork (which adds the request-gate seat the
+# auth plugin needs) and binds all interfaces — the CLI deliberately refuses
+# `--host 0.0.0.0` for safety, so the bind is configured here. The password is
+# read from $DSH_WEB_PASSWORD at boot; an empty value leaves the gate idle.
+- id: webserver
+  disabled: true
+- insert:
+    - id: webserver-gated
+      name: 'dsh-web-auth'
+      inject: [webStartup]
+      config:
+        host: !!js ctx.webStartup.host ?? '0.0.0.0'
+        port: !!js ctx.webStartup.port ?? 3080
+    - id: web-auth
+      name: 'dsh-web-auth/web-auth'
+      config:
+        password: !!js process.env.DSH_WEB_PASSWORD ?? ''

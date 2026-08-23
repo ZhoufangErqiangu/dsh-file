@@ -1,0 +1,6 @@
+# Keep the build context minimal: the image only consumes these files. If you
+# COPY additional files into the image, add matching "!<path>" lines (or drop
+# the "*" rule).
+*
+!entrypoint.sh
+!cordis.patch.yml
